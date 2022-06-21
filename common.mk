@@ -69,11 +69,6 @@ PRODUCT_PACKAGES += \
     Nfc \
     Tag
 
-# RIL
-PRODUCT_PACKAGES += \
-    libsecril-client \
-    libsecril-client-sap
-
 # PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.nfc.xml:vendor/etc/permissions/android.hardware.nfc.xml
 
