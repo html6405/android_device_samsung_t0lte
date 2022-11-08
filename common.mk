@@ -101,7 +101,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.lineage.build.vendor_security_patch=2015-11-05
 
 # Configure dalvik heap
-$(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
+$(call inherit-product, $(LOCAL_PATH)/phone-xhdpi-2048-dalvik-heap.mk)
 
 # Include common makefile
 $(call inherit-product, vendor/samsung/t0lte/t0lte-vendor.mk)
