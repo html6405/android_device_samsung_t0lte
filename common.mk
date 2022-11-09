@@ -45,9 +45,7 @@ DEVICE_MANIFEST_FILE := $(LOCAL_PATH)/manifest.xml
 
 # F2FS
 PRODUCT_PACKAGES += \
-    fibmap.f2fs \
-    fsck.f2fs \
-    mkfs.f2fs
+    fsck.f2fs
 
 # Audio
 PRODUCT_PACKAGES += \
