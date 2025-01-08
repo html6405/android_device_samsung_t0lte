@@ -184,7 +184,7 @@ on boot
     write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor performance
 
 on property:sys.boot_completed=1
-    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor pegasusq
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ondemand
     write /proc/sys/net/ipv6/conf/rmnet_usb0/accept_ra 2
     write /proc/sys/net/ipv6/conf/rmnet_usb1/accept_ra 2
     write /proc/sys/net/ipv6/conf/rmnet_usb2/accept_ra 2
