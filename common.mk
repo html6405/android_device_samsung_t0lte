@@ -82,8 +82,7 @@ PRODUCT_COPY_FILES += \
 
 PRODUCT_PACKAGES += \
     com.android.nfc_extras \
-    Stk \
-    SamsungServiceMode
+    Stk
 
 # RIL
 PRODUCT_PROPERTY_OVERRIDES += \
