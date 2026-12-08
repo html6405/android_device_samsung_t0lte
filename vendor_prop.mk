@@ -94,3 +94,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 PRODUCT_PROPERTY_OVERRIDES += \
 	fw.max_users=4
 	fw.show_multiuserui=1
+
+# The Qualcomm CSD call route uses narrowband SCO at 8 kHz.
+PRODUCT_VENDOR_PROPERTIES += bluetooth.hfp.wbs.supported=false
