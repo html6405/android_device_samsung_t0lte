@@ -439,4 +439,9 @@
     <!-- Default screen brightness setting.
          Must be in the range specified by minimum and maximum. -->
     <integer name="config_screenBrightnessSettingDefault">102</integer>
+
+    <!-- Map the MAX77693 desk dock to the framework's analog media dock. -->
+    <string name="config_legacyDockStatePath" translatable="false">/sys/devices/virtual/switch/dock/state</string>
+    <integer name="config_legacyDockDeskState">3</integer>
+
 </resources>
