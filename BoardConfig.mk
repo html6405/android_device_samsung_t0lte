@@ -21,5 +21,7 @@
 
 -include device/samsung/t0lte/BoardCommonConfig.mk
 
+BOARD_KERNEL_CMDLINE := $(filter-out console=%,$(BOARD_KERNEL_CMDLINE)) console=null
+
 # GPS
 BOARD_GPS_SET_PRIVACY := true
