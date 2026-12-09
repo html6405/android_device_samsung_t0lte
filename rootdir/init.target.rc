@@ -104,8 +104,6 @@ on post-fs-data
     chown radio radio /dev/socket/qmux_radio/proxy_tether_connect_socket
 
 # Allow QMUX daemon to assign port open wait time
-    chown radio radio /sys/devices/virtual/hsicctl/hsicctl0/modem_wait
-    chmod 0666 /sys/devices/virtual/hsicctl/hsicctl0/modem_wait
 
 # To prevent out of order acknowledgements from making
 # connection tracking to treat them as not belonging to
