@@ -23,3 +23,11 @@ PRODUCT_COPY_FILES += $(LOCAL_PATH)/rootdir/t0lte-modem-staging.rc:$(TARGET_COPY
 
 # Include common makefile
 $(call inherit-product, device/samsung/t0lte/common.mk)
+
+# t0lte-only Melfas DT2W; other models retain their existing power backend.
+PRODUCT_PACKAGES += power.t0ltedt2w
+PRODUCT_VENDOR_PROPERTIES += ro.hardware.power=t0ltedt2w
+DEVICE_PACKAGE_OVERLAYS += device/samsung/t0lte/overlay-dt2w
+PRODUCT_COPY_FILES += \
+    device/samsung/t0lte/configs/t0lte-dt2w.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/t0lte-dt2w.rc \
+    device/samsung/t0lte/configs/sec_touchscreen.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/sec_touchscreen.kl

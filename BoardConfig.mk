@@ -31,3 +31,6 @@ TARGET_RELEASETOOLS_EXTENSIONS := device/samsung/t0lte/releasetools
 
 # GPS
 BOARD_GPS_SET_PRIVACY := true
+
+# Restrict the Melfas wake controls to the t0lte power HAL.
+BOARD_VENDOR_SEPOLICY_DIRS += device/samsung/t0lte/selinux/dt2w/vendor
