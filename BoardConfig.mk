@@ -23,5 +23,11 @@
 
 BOARD_KERNEL_CMDLINE := $(filter-out console=%,$(BOARD_KERNEL_CMDLINE)) console=null
 
+# Named firmware and tombstones mounts need real mount points.
+BOARD_ROOT_EXTRA_FOLDERS += firmware tombstones
+BOARD_ROOT_EXTRA_SYMLINKS := $(filter-out /data/tombstones:/tombstones,$(BOARD_ROOT_EXTRA_SYMLINKS))
+BOARD_SEPOLICY_M4DEFS += target_exynos4_partition_layout=t0lte
+TARGET_RELEASETOOLS_EXTENSIONS := device/samsung/t0lte/releasetools
+
 # GPS
 BOARD_GPS_SET_PRIVACY := true
