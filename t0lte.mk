@@ -19,5 +19,7 @@ LOCAL_PATH := device/samsung/t0lte
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.telephony.gsm.xml:vendor/etc/permissions/android.hardware.telephony.gsm.xml
 
+PRODUCT_COPY_FILES += $(LOCAL_PATH)/rootdir/t0lte-modem-staging.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/t0lte-modem-staging.rc
+
 # Include common makefile
 $(call inherit-product, device/samsung/t0lte/common.mk)
