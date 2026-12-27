@@ -29,6 +29,11 @@ BOARD_ROOT_EXTRA_SYMLINKS := $(filter-out /data/tombstones:/tombstones,$(BOARD_R
 BOARD_SEPOLICY_M4DEFS += target_exynos4_partition_layout=t0lte
 TARGET_RELEASETOOLS_EXTENSIONS := device/samsung/t0lte/releasetools
 
+# Test artifact for the verified GT-N7105 with a 2 GiB SYSTEM partition.
+ifeq ($(EXYNOS4_T0LTE_CHECKED_OTA),true)
+BOARD_SYSTEMIMAGE_PARTITION_SIZE := 2147483648
+endif
+
 # GPS
 BOARD_GPS_SET_PRIVACY := true
 
