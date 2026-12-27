@@ -30,3 +30,6 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
 	PRIVATE_BUILD_DESC="t0ltexx-user 4.4.2 KOT49H N7105XXUFOB2 release-keys"
 
 BUILD_FINGERPRINT=samsung/t0ltexx/t0lte:4.4.2/KOT49H/N7105XXUFOB2:user/release-keys
+
+# This product ships the restricted legacy and SigningInfo microG responses.
+PRODUCT_SYSTEM_PROPERTIES += ro.exynos4.microg.signinginfo=1
