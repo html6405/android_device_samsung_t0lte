@@ -81,6 +81,16 @@ struct pcm_config pcm_config_vx = {
 
 #define MIN(x, y) ((x) > (y) ? (y) : (x))
 
+static const struct {
+    const char *name;
+    int value;
+} dock_sub_mic_controls[] = {
+    { "Sub Mic Switch", 1 },
+    { "IN1R Volume", 25 },
+    { "MIXINR IN1R Volume", 0 },
+    { "MIXINR IN1R Switch", 1 },
+};
+
 struct m0_audio_device {
     struct audio_hw_device hw_device;
 
@@ -107,6 +117,8 @@ struct m0_audio_device {
     struct echo_reference_itfe *echo_reference;
     bool bluetooth_nrec;
     bool screen_off;
+    bool dock_sub_mic_active;
+    int dock_sub_mic_saved[ARRAY_SIZE(dock_sub_mic_controls)];
 };
 
 struct m0_stream_out {
@@ -538,8 +550,13 @@ static void set_incall_device(struct m0_audio_device *adev)
             tx_dev_id = DEVICE_HANDSET_TX_ACDB_ID;
             voice_index = 5;
             break;
-        case AUDIO_DEVICE_OUT_SPEAKER:
         case AUDIO_DEVICE_OUT_ANLG_DOCK_HEADSET:
+            /* The dock has a line output. Keep the handset microphone. */
+            rx_dev_id = DEVICE_SPEAKER_MONO_RX_ACDB_ID;
+            tx_dev_id = DEVICE_HANDSET_TX_ACDB_ID;
+            voice_index = 9;
+            break;
+        case AUDIO_DEVICE_OUT_SPEAKER:
         case AUDIO_DEVICE_OUT_DGTL_DOCK_HEADSET:
         case AUDIO_DEVICE_OUT_AUX_DIGITAL:
             rx_dev_id = DEVICE_SPEAKER_MONO_RX_ACDB_ID;
@@ -640,6 +657,59 @@ static void force_all_standby(struct m0_audio_device *adev)
     }
 }
 
+/* Called while the audio-device lock is held. */
+static void set_dock_sub_mic_test(struct m0_audio_device *adev, bool enabled)
+{
+    size_t i;
+    bool restored = true;
+    struct mixer_ctl *controls[ARRAY_SIZE(dock_sub_mic_controls)];
+
+    if (enabled == adev->dock_sub_mic_active)
+        return;
+
+    for (i = 0; i < ARRAY_SIZE(dock_sub_mic_controls); i++) {
+        controls[i] = mixer_get_ctl_by_name(adev->mixer, dock_sub_mic_controls[i].name);
+        if (!controls[i]) {
+            ALOGW("Dock sub-mic test: no control %s", dock_sub_mic_controls[i].name);
+            return;
+        }
+    }
+
+    if (enabled) {
+        for (i = 0; i < ARRAY_SIZE(controls); i++) {
+            adev->dock_sub_mic_saved[i] = mixer_ctl_get_value(controls[i], 0);
+            if (adev->dock_sub_mic_saved[i] < 0) {
+                ALOGW("Dock sub-mic test: could not read %s", dock_sub_mic_controls[i].name);
+                return;
+            }
+        }
+        for (i = 0; i < ARRAY_SIZE(controls); i++) {
+            if (mixer_ctl_set_value(controls[i], 0, dock_sub_mic_controls[i].value) != 0) {
+                ALOGW("Dock sub-mic test: could not set %s", dock_sub_mic_controls[i].name);
+                restored = false;
+                break;
+            }
+        }
+        if (restored) {
+            adev->dock_sub_mic_active = true;
+            ALOGI("Dock sub-mic test active; CSD TX calibration unchanged");
+            return;
+        }
+        /* Include the failed control in recovery in case the codec changed it. */
+        i++;
+        restored = true;
+    }
+
+    while (i > 0) {
+        --i;
+        if (mixer_ctl_set_value(controls[i], 0, adev->dock_sub_mic_saved[i]) != 0) {
+            ALOGW("Dock sub-mic test: could not restore %s", dock_sub_mic_controls[i].name);
+            restored = false;
+        }
+    }
+    adev->dock_sub_mic_active = !restored;
+}
+
 static void select_mode(struct m0_audio_device *adev)
 {
     int err;
@@ -668,6 +738,7 @@ static void select_mode(struct m0_audio_device *adev)
             adev->in_call = 1;
         }
     } else {
+        set_dock_sub_mic_test(adev, false);
         ALOGE("Leaving IN_CALL state, in_call=%d, mode=%d",
              adev->in_call, adev->mode);
         if (adev->in_call) {
@@ -710,6 +781,8 @@ static void select_output_device(struct m0_audio_device *adev)
     int speaker_on;
     int earpiece_on;
     int bt_on;
+    bool analog_dock_on;
+    bool dock_sub_mic_test;
     bool tty_volume = false;
     unsigned int channel;
 
@@ -718,6 +791,11 @@ static void select_output_device(struct m0_audio_device *adev)
     speaker_on = adev->out_device & AUDIO_DEVICE_OUT_SPEAKER;
     earpiece_on = adev->out_device & AUDIO_DEVICE_OUT_EARPIECE;
     bt_on = adev->out_device & AUDIO_DEVICE_OUT_ALL_SCO;
+    analog_dock_on = adev->out_device == AUDIO_DEVICE_OUT_ANLG_DOCK_HEADSET;
+    dock_sub_mic_test = analog_dock_on && adev->mode == AUDIO_MODE_IN_CALL
+            && adev->tty_mode == TTY_MODE_OFF;
+    if (!dock_sub_mic_test)
+        set_dock_sub_mic_test(adev, false);
 
     switch(adev->out_device) {
         case AUDIO_DEVICE_OUT_SPEAKER:
@@ -781,7 +859,7 @@ static void select_output_device(struct m0_audio_device *adev)
             }
         }
 
-        if (headset_on || headphone_on || speaker_on || earpiece_on) {
+        if (headset_on || headphone_on || speaker_on || earpiece_on || analog_dock_on) {
             ALOGD("%s: set voicecall route: voicecall_default", __func__);
             set_bigroute_by_array(adev->mixer, voicecall_default, 1);
         } else {
@@ -789,7 +867,7 @@ static void select_output_device(struct m0_audio_device *adev)
             set_bigroute_by_array(adev->mixer, voicecall_default_disable, 1);
         }
 
-        if (speaker_on || earpiece_on || headphone_on) {
+        if (speaker_on || earpiece_on || headphone_on || (analog_dock_on && !headset_on)) {
             ALOGD("%s: set voicecall route: default_input", __func__);
             set_bigroute_by_array(adev->mixer, default_input, 1);
         } else {
@@ -815,6 +893,8 @@ static void select_output_device(struct m0_audio_device *adev)
             set_bigroute_by_array(adev->mixer, bt_disable, 1);
         }
         set_incall_device(adev);
+        if (dock_sub_mic_test)
+            set_dock_sub_mic_test(adev, true);
     }
 }
 
@@ -2717,6 +2797,10 @@ static int adev_set_parameters(struct audio_hw_device *dev, const char *kvpairs)
     // FIXME
     ret = str_parms_get_str(parms, "noise_suppression", value, sizeof(value));
     if (ret >= 0) {
+        pthread_mutex_lock(&adev->lock);
+        const bool dock_sub_mic_active = adev->dock_sub_mic_active;
+        if (dock_sub_mic_active)
+            set_dock_sub_mic_test(adev, false);
         if (strcmp(value, "on") == 0) {
             ALOGE("%s: enabling two mic control", __func__);
             /* sub mic */
@@ -2726,6 +2810,9 @@ static int adev_set_parameters(struct audio_hw_device *dev, const char *kvpairs)
             /* sub mic */
             set_bigroute_by_array(adev->mixer, noise_suppression_disable, 1);
         }
+        if (dock_sub_mic_active && !adev->dock_sub_mic_active)
+            set_dock_sub_mic_test(adev, true);
+        pthread_mutex_unlock(&adev->lock);
     }
 
     str_parms_destroy(parms);
