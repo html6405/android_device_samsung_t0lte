@@ -18,7 +18,8 @@
 
     <string name="updater_server_url" translatable="false">https://ota.html6405.com/{device}/LOS21/{device}.json</string>
 
-    <string name="menu_changelog_url" translatable="false">https://xdaforums.com/t/rom-unofficial-14-n7105-t0lte-samsung-galaxy-note-2-lte-lineageos-21-0-alpha.4682490/post-89619942</string>
+    <string name="menu_changelog_url" translatable="false">https://github.com/html6405/android_device_samsung_%1$s/releases</string>
+    <string name="report_issue_url" translatable="false">https://github.com/html6405/android_device_samsung_%1$s/issues</string>
 
 </resources>
 
